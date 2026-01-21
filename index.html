@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>114514 函數產生器</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 90%; max-width: 500px; }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #0056b3; }
+        .result-box { margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 8px; display: none; }
+        .formula { font-family: 'Times New Roman', Times, serif; font-size: 1.2em; color: #d63384; word-wrap: break-word; line-height: 1.5; margin: 10px 0; font-weight: bold;}
+        .verification { margin-top: 10px; font-size: 0.9em; color: #333; }
+        .magic-number { color: red; font-weight: bold; font-size: 1.1em; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #ddd; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔢 114514 函數產生器</h2>
+    <p style="text-align:center; color:#666; font-size:0.9em;">輸入任意三個數字，第四個永遠是 114514</p>
+    
+    <div class="input-group">
+        <label>輸入第 1 個數字 f(1):</label>
+        <input type="number" id="num1" placeholder="例如: 1">
+    </div>
+    <div class="input-group">
+        <label>輸入第 2 個數字 f(2):</label>
+        <input type="number" id="num2" placeholder="例如: 2">
+    </div>
+    <div class="input-group">
+        <label>輸入第 3 個數字 f(3):</label>
+        <input type="number" id="num3" placeholder="例如: 3">
+    </div>
+
+    <button onclick="calculateMagic()">生成公式</button>
+
+    <div id="resultArea" class="result-box">
+        <h3>計算成功！</h3>
+        <p>這是為你生成的唯一三次函數：</p>
+        <div id="formulaDisplay" class="formula"></div>
+        
+        <h4>驗證結果：</h4>
+        <table>
+            <tr><th>x</th><th>f(x) 結果</th></tr>
+            <tr><td>1</td><td id="res1"></td></tr>
+            <tr><td>2</td><td id="res2"></td></tr>
+            <tr><td>3</td><td id="res3"></td></tr>
+            <tr style="background-color: #fff3cd;"><td>4</td><td id="res4" class="magic-number"></td></tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    function calculateMagic() {
+        // 1. 獲取輸入
+        let y1 = parseFloat(document.getElementById('num1').value);
+        let y2 = parseFloat(document.getElementById('num2').value);
+        let y3 = parseFloat(document.getElementById('num3').value);
+        let y4 = 114514; // 目標值
+
+        if (isNaN(y1) || isNaN(y2) || isNaN(y3)) {
+            alert("請輸入完整的三個數字！");
+            return;
+        }
+
+        // 2. 計算多項式係數 f(x) = ax^3 + bx^2 + cx + d
+        // 這是通過展開拉格朗日插值公式推導出來的通用解
+        
+        // 為了避免浮點數誤差，先乘 6 處理
+        // 公式推導：
+        // 6a = -y1 + 3y2 - 3y3 + y4
+        // 6b = 9y1 - 24y2 + 21y3 - 6y4
+        // 6c = -26y1 + 57y2 - 42y3 + 11y4
+        // 6d = 24y1 - 36y2 + 24y3 - 6y4
+
+        let a = (-y1 + 3*y2 - 3*y3 + y4) / 6;
+        let b = (9*y1 - 24*y2 + 21*y3 - 6*y4) / 6;
+        let c = (-26*y1 + 57*y2 - 42*y3 + 11*y4) / 6;
+        let d = (24*y1 - 36*y2 + 24*y3 - 6*y4) / 6;
+
+        // 3. 格式化公式顯示
+        let formatTerm = (coef, power) => {
+            if (Math.abs(coef) < 1e-10) return ""; // 係數為0不顯示
+            let sign = coef >= 0 ? " + " : " - ";
+            let val = Math.abs(coef);
+            // 如果是小數，保留2位，如果是整數則不加小數點
+            let valStr = Number.isInteger(val) ? val.toString() : val.toFixed(2);
+            
+            if (power === 3) return (coef < 0 ? "-" : "") + valStr + "x³";
+            if (power === 2) return sign + valStr + "x²";
+            if (power === 1) return sign + valStr + "x";
+            return sign + valStr;
+        };
+
+        // 組合字串 (處理第一項的正負號問題)
+        let fStr = "f(x) = ";
+        fStr += formatTerm(a, 3);
+        fStr += formatTerm(b, 2);
+        fStr += formatTerm(c, 1);
+        fStr += formatTerm(d, 0);
+
+        // 如果第一項是 " + " 開頭，去掉這個加號
+        if (fStr.includes("=  + ")) {
+            fStr = fStr.replace("=  + ", "= ");
+        }
+
+        // 4. 顯示結果
+        document.getElementById('formulaDisplay').innerText = fStr;
+        
+        // 5. 填寫驗證表格 (重新帶入公式計算以證明正確)
+        let calc = (x) => a*Math.pow(x,3) + b*Math.pow(x,2) + c*x + d;
+        
+        document.getElementById('res1').innerText = Number.isInteger(calc(1)) ? calc(1) : calc(1).toFixed(2);
+        document.getElementById('res2').innerText = Number.isInteger(calc(2)) ? calc(2) : calc(2).toFixed(2);
+        document.getElementById('res3').innerText = Number.isInteger(calc(3)) ? calc(3) : calc(3).toFixed(2);
+        document.getElementById('res4').innerText = Number.isInteger(calc(4)) ? calc(4) : calc(4).toFixed(2);
+
+        document.getElementById('resultArea').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
